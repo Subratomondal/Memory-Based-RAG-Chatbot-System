@@ -1,0 +1,40 @@
+-- Enable pgvector (once per DB)
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- ================================
+-- Document Embeddings (RAG)
+-- ================================
+
+CREATE TABLE capabilities_embeddings (
+    id              UUID PRIMARY KEY,
+
+    tenantId        VARCHAR(64) NOT NULL,
+
+    document_name   TEXT NOT NULL,          -- PDF file name
+    section_title   TEXT,                   -- e.g. "3. Scope Boundary"
+    block_type      VARCHAR(32) NOT NULL,   -- paragraph | table | code | schema | list
+
+    content         TEXT NOT NULL,           -- normalized text block
+    embedding       VECTOR(1024) NOT NULL,   -- match embedding model
+
+    page_number     INTEGER,                -- source page (optional)
+
+    metadata        JSONB,                  -- flexible future use
+
+    created_at      TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+-- ================================
+-- Indexes
+-- ================================
+
+CREATE INDEX idx_cap_embeddings_vector
+ON capabilities_embeddings
+USING ivfflat (embedding vector_cosine_ops)
+WITH (lists = 100);
+
+CREATE INDEX idx_cap_embeddings_tenant
+ON capabilities_embeddings (tenantId);
+
+CREATE INDEX idx_cap_embeddings_document
+ON capabilities_embeddings (document_name);

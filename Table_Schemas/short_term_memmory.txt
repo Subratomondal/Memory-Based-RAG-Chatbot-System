@@ -1,0 +1,27 @@
+-- ================================
+-- Short-Term Chat Memory (STM)
+-- Aligned with UserCredential
+-- ================================
+
+CREATE TABLE chat_short_term_memory (
+    conversation_id    UUID PRIMARY KEY,
+
+    employeeID         VARCHAR(64) NOT NULL,   -- maps to UserCredential.employeeID
+    tenantId           VARCHAR(64) NOT NULL,   -- maps to UserCredential.tenant_id
+
+    messages           JSONB NOT NULL,
+    summary            TEXT,
+
+    created_at         TIMESTAMP WITH TIME ZONE DEFAULT now(),
+    last_updated       TIMESTAMP WITH TIME ZONE DEFAULT now(),
+    expires_at         TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+CREATE INDEX idx_chat_stm_employee
+    ON chat_short_term_memory (employeeID);
+
+CREATE INDEX idx_chat_stm_tenant
+    ON chat_short_term_memory (tenantId);
+
+CREATE INDEX idx_chat_stm_expiry
+    ON chat_short_term_memory (expires_at);
